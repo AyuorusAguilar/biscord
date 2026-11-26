@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
-import Conversacion from './conversacion';
+import Conversation from './Conversation';
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<p>Cargando…</p>}>
-      <Conversacion />
+    <Suspense fallback={<p>Loading…</p>}>
+      <Conversation />
     </Suspense>
   );
 }
