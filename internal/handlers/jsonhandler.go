@@ -20,6 +20,8 @@ func UnmarshallJson(rbody io.ReadCloser, dest any) error {
 }
 
 func WriteJsonResponse(w http.ResponseWriter, statusCode int, jsonBody any) error {
+	w.Header().Add("Content-Type", "application/json")
+	w.Header().Add("Content-Type", "charset=utf-8")
 	w.WriteHeader(statusCode)
 	data, err := json.Marshal(jsonBody)
 	if err != nil {

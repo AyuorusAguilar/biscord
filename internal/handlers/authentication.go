@@ -53,20 +53,12 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 		WriteError(w, 500, "Unexpected Error: Error consulting username disponibility")
 		return
 	}
-	// Data registration
-	DMchannelID, err := s.Queries.CreateDMChannel(r.Context()) 
-	if err != nil {
-		logging.InnerLog(fmt.Sprintf("Unexpected Error: %v", err))
-		WriteError(w, 500, "Unexpected Error: Error creating DMchannel")
-		return
-	}
 	
 	passhash, err := argon2id.CreateHash(req.Pass, argon2id.DefaultParams)
 	
 	user, err := s.Queries.RegisterUser(r.Context(), db.RegisterUserParams{
 		Username: req.Username,
 		Pass: passhash,
-		Dmchannelid: DMchannelID,
 	})
 	if err != nil {
 		logging.InnerLog("Error registering user in database!")

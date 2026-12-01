@@ -2,13 +2,11 @@
 INSERT INTO users (
 	username,
 	pass,
-	DMchannelID,
 	created_at,
 	updated_at
 ) VALUES (
 	sqlc.arg(username),
 	sqlc.arg(pass),
-	sqlc.arg(DMchannelId),
 	DATETIME('now'),
 	DATETIME('now')
 ) RETURNING username, created_at;
@@ -24,4 +22,4 @@ SELECT EXISTS (
 SELECT id FROM users WHERE username = sqlc.arg(username);
 
 -- name: GetUserById :one
-SELECT username, profilepic, DMchannelID FROM users WHERE id = sqlc.arg(userid);
+SELECT username, profilepic FROM users WHERE id = sqlc.arg(userid);

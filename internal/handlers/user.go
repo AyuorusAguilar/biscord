@@ -3,7 +3,6 @@ package handlers
 import (
 	"fmt"
 	"net/http"
-	"strconv"
 
 	"github.com/AyuorusAguilar/Biscord/internal/logging"
 	"github.com/AyuorusAguilar/Biscord/internal/state"
@@ -13,16 +12,17 @@ import (
 //
 // It expects a "userid" declared in the pathvalue
 func GetUserById(w http.ResponseWriter, r *http.Request, s state.State) {
-	// Read request
-	requestedUserId := r.PathValue("userid")
-	userID, err := strconv.ParseInt(requestedUserId, 10, 64)
-	if err != nil {
-		logging.InnerLog(fmt.Sprintf("Error parsing requested userID!: %s", requestedUserId))
-		WriteError(w, 400, "Invalid userID")
+	type expectedRequestBody struct {
+		UserID int64 `json:"userid"`
+	}
+	var req expectedRequestBody
+	if UnmarshallJson(r.Body, &req) != nil {
+		logging.InnerLog("Error! Couldn't parse request body")
+		WriteError(w, 400, "Invalid Request Body")
 		return
 	}
 	// Validate request
-	user, err := s.Queries.GetUserById(r.Context(), userID)
+	user, err := s.Queries.GetUserById(r.Context(), req.UserID)
 	if err != nil {
 		logging.InnerLog(fmt.Sprintf("Error getting user from database: %v", err))
 		WriteError(w, 400, "Invalid userID")
@@ -31,8 +31,7 @@ func GetUserById(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Success!
 	logging.InnerLog(fmt.Sprintf("Succesfully delivered user \"%s\"", user.Username))
 	WriteJsonResponse(w, 201, map[string]any{
-		"username": user.Username,
+		"username":   user.Username,
 		"profilepic": user.Profilepic,
-		"DMchannelID": user.Dmchannelid,
 	})
 }

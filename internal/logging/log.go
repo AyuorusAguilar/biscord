@@ -23,7 +23,7 @@ func Log(s string) {
 // This is intended to be used inside handlers to make the log more
 // readable
 func InnerLog(s string) {
-	Log(fmt.Sprintf("\t%s", s))
+	Log(fmt.Sprintf("- %s", s))
 }
 
 func LogFileServerMiddleware(dir string, s state.State) http.HandlerFunc{

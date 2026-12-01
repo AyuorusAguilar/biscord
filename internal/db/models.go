@@ -11,15 +11,29 @@ import (
 
 type Channel struct {
 	ID        int64
-	Type      sql.NullString
+	Type      string
 	Name      sql.NullString
 	CreatedAt sql.NullTime
 	Image     []byte
 }
 
-type Channelaccess struct {
+type Channelmember struct {
 	Userid    int64
 	Channelid int64
+	JoinedAt  int64
+	LeftAt    int64
+}
+
+type DmChannel struct {
+	Channelid int64
+	User1id   int64
+	User2id   int64
+	CreatedAt time.Time
+}
+
+type Friend struct {
+	User1id int64
+	User2id int64
 }
 
 type Message struct {
@@ -40,11 +54,10 @@ type Session struct {
 }
 
 type User struct {
-	ID          int64
-	Username    string
-	Profilepic  []byte
-	Pass        string
-	Dmchannelid int64
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
+	ID         int64
+	Username   string
+	Profilepic sql.NullString
+	Pass       string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
 }
