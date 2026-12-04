@@ -1,0 +1,43 @@
+.button {
+  border: none;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #000000;
+  color: #ffffff;
+}
+
+.secondary {
+  background: #8c8c8c;
+  color: #ffffff;
+}
+
+.outline {
+  border: 2px solid #000000;
+  background: transparent;
+  color: #000000;
+}
+
+.ghost {
+  border: 2px solid #ffffff;
+  background: transparent;
+  color: #ffffff;
+}
+
+.medium {
+  padding: 8px 32px;
+  font-size: 1rem;
+}
+
+.small {
+  padding: 2px 12px;
+  font-size: 0.625rem;
+}
