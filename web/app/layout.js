@@ -1,13 +1,18 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Archivo_Black, Barlow_Condensed } from "next/font/google";
+import Navbar from "./_components/Navbar";
+import { CURRENT_USER } from "./_data/currentUser";
 import "./globals.css";
+import styles from "./layout.module.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const displayFont = Archivo_Black({
+  variable: "--font-display",
+  weight: "400",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const condensedFont = Barlow_Condensed({
+  variable: "--font-condensed",
+  weight: ["400", "500"],
   subsets: ["latin"],
 });
 
@@ -18,9 +23,11 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`}>
-      
-      <body>{children}</body>
+    <html lang="es" className={`${displayFont.variable} ${condensedFont.variable}`}>
+      <body>
+        <Navbar user={CURRENT_USER} />
+        <div className={styles.content}>{children}</div>
+      </body>
     </html>
   );
 }
