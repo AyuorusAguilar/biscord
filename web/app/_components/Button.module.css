@@ -41,3 +41,9 @@
   padding: 2px 12px;
   font-size: 0.625rem;
 }
+
+.large {
+  height: 52px;
+  padding: 0 32px;
+  font-size: 1.125rem;
+}
