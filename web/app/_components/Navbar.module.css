@@ -1,0 +1,28 @@
+.navbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 40px;
+  height: 64px;
+  padding: 0 24px;
+  background: #d9d9d9;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 40px;
+  border: 1px solid #000000;
+  background: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  text-transform: uppercase;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-left: auto;
+}
