@@ -1,7 +1,28 @@
-'use client';
-import { useSearchParams } from 'next/navigation';
+import { useState } from "react";
+import { CURRENT_USER } from "../_data/currentUser";
+import { getMessagesWith } from "../_data/messages";
+import MessageInput from "./MessageInput";
+import MessageList from "./MessageList";
+import styles from "./Conversation.module.css";
 
-export default function Conversation() {
-  const friend = useSearchParams().get('u');
-  return <h1>Chat with {friend}</h1>;
+export default function Conversation({ friend }) {
+  const [messages, setMessages] = useState(() => getMessagesWith(friend.username));
+
+  function handleSend(text) {
+    const newMessage = {
+      id: Date.now(),
+      friendUsername: friend.username,
+      authorUsername: CURRENT_USER.username,
+      text,
+      sentAt: new Date().toISOString(),
+    };
+    setMessages((previousMessages) => [...previousMessages, newMessage]);
+  }
+
+  return (
+    <main className={styles.conversation}>
+      <MessageList messages={messages} currentUser={CURRENT_USER} friend={friend} />
+      <MessageInput friendName={friend.name} onSend={handleSend} />
+    </main>
+  );
 }
