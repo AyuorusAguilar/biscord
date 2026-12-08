@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Logo from "./Logo";
 import NavTabs from "./NavTabs";
 import SearchBar from "./SearchBar";
 import UserCard from "./UserCard";
@@ -7,9 +7,7 @@ import styles from "./Navbar.module.css";
 export default function Navbar({ user }) {
   return (
     <header className={styles.navbar}>
-      <Link href="/friends" className={styles.logo}>
-        Biscord
-      </Link>
+      <Logo />
       <NavTabs />
       <div className={styles.actions}>
         <SearchBar />

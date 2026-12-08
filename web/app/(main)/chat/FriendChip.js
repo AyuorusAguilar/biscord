@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Avatar from "../_components/Avatar";
-import UnreadBadge from "../_components/UnreadBadge";
+import Avatar from "@/app/_components/Avatar";
+import UnreadBadge from "@/app/_components/UnreadBadge";
 import styles from "./FriendChip.module.css";
 
 export default function FriendChip({ username, name, isOnline, unreadCount }) {

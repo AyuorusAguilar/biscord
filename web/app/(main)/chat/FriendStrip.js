@@ -1,4 +1,4 @@
-import Button from "../_components/Button";
+import Button from "@/app/_components/Button";
 import ActiveFriendTab from "./ActiveFriendTab";
 import FriendChip from "./FriendChip";
 import styles from "./FriendStrip.module.css";

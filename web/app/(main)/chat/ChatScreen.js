@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { FRIENDS } from "../_data/friends";
+import { FRIENDS } from "@/app/_data/friends";
 import Conversation from "./Conversation";
 import FriendStrip from "./FriendStrip";
 import styles from "./ChatScreen.module.css";

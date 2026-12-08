@@ -3,7 +3,7 @@ import {
   formatDay,
   groupConsecutiveByAuthor,
   groupMessagesByDay,
-} from "../_lib/messages";
+} from "@/app/_lib/messages";
 import DateDivider from "./DateDivider";
 import MessageGroup from "./MessageGroup";
 import styles from "./MessageList.module.css";

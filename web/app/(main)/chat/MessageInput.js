@@ -1,5 +1,5 @@
 import { useState } from "react";
-import Button from "../_components/Button";
+import Button from "@/app/_components/Button";
 import styles from "./MessageInput.module.css";
 
 export default function MessageInput({ friendName, onSend }) {

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { CURRENT_USER } from "../_data/currentUser";
-import { getMessagesWith } from "../_data/messages";
+import { CURRENT_USER } from "@/app/_data/currentUser";
+import { getMessagesWith } from "@/app/_data/messages";
 import MessageInput from "./MessageInput";
 import MessageList from "./MessageList";
 import styles from "./Conversation.module.css";

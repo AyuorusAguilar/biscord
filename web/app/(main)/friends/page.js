@@ -1,10 +1,10 @@
 import Link from "next/link";
-import Button from "../_components/Button";
-import FriendCard from "../_components/FriendCard";
-import FriendRequestCard from "../_components/FriendRequestCard";
-import FriendSection from "../_components/FriendSection";
-import PageHeader from "../_components/PageHeader";
-import { FRIENDS, FRIEND_REQUESTS } from "../_data/friends";
+import Button from "@/app/_components/Button";
+import FriendCard from "@/app/_components/FriendCard";
+import FriendRequestCard from "@/app/_components/FriendRequestCard";
+import FriendSection from "@/app/_components/FriendSection";
+import PageHeader from "@/app/_components/PageHeader";
+import { FRIENDS, FRIEND_REQUESTS } from "@/app/_data/friends";
 import styles from "./page.module.css";
 
 export default function FriendsPage() {

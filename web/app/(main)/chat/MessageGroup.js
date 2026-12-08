@@ -1,5 +1,5 @@
-import Avatar from "../_components/Avatar";
-import { formatTime } from "../_lib/messages";
+import Avatar from "@/app/_components/Avatar";
+import { formatTime } from "@/app/_lib/messages";
 import styles from "./MessageGroup.module.css";
 
 export default function MessageGroup({ authorName, isMine, sentAt, messages }) {
