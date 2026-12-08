@@ -1,0 +1,12 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.empty {
+  padding: 48px 24px;
+  font-family: var(--font-condensed);
+  font-size: 1.25rem;
+  color: #737373;
+}
