@@ -16,18 +16,26 @@ import (
 
 // RegisterUser is a handler that registers a user in the database.
 // That's all it does though, to get refresh tokens and JWTs use
-// the LoginUser handler
+// the LoginUser handler.
 //
 // It expects a request body in the following format:
-// {
-//	"username": "username",
-//	"password": "userpass"
-// }
+//
+//	{
+//	 "username": "username",
+//	 "password": "userpass"
+//	}
+//
+// It returns a response in the following format:
+//
+//	{
+//	 "username": string,
+//	 "created_at": Date.String(),
+//	}
 func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Read request
 	type expectedRequestBody struct {
-		Username	string `json:"username"`
-		Pass		string `json:"password"`
+		Username string `json:"username"`
+		Pass     string `json:"password"`
 	}
 	var req expectedRequestBody
 	if UnmarshallJson(r.Body, &req) != nil {
@@ -41,7 +49,7 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 		WriteError(w, 400, "Invalid Request Body: One or more request fields are empty")
 		return
 	}
-	
+
 	exists, err := s.Queries.UsernameExists(r.Context(), req.Username)
 	if exists {
 		logging.InnerLog("Error! Username already in use")
@@ -53,12 +61,12 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 		WriteError(w, 500, "Unexpected Error: Error consulting username disponibility")
 		return
 	}
-	
+
 	passhash, err := argon2id.CreateHash(req.Pass, argon2id.DefaultParams)
-	
+
 	user, err := s.Queries.RegisterUser(r.Context(), db.RegisterUserParams{
 		Username: req.Username,
-		Pass: passhash,
+		Pass:     passhash,
 	})
 	if err != nil {
 		logging.InnerLog("Error registering user in database!")
@@ -66,11 +74,10 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 		return
 	}
 
-	
 	// Success!
 	logging.InnerLog(fmt.Sprintf("Succesfully registered user \"%s\"", user.Username))
 	WriteJsonResponse(w, 201, map[string]string{
-		"username": user.Username,
+		"username":   user.Username,
 		"created_at": user.CreatedAt.String(),
 	})
 }
@@ -78,17 +85,27 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 // LoginUser is a handler that creates an active session and returns
 // a refresh token and a JWT, it also forces the last active session
 // for that user to expire.
-// 
+//
 // It expects a request body in the following format:
-// {
-//	"username": "username",
-//	"password": "userpass"
-// }
+//
+//	{
+//	 "username": "username",
+//	 "password": "userpass"
+//	}
+//
+// It returns a response in the following format:
+//
+//	{
+//	 "refresh_token": [base64 encoded string],
+//	 "jwt":           string,
+//	 "logged_at":     Date.String(),
+//	 "expires_at":    Date.String(),
+//	}
 func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Read request
 	type expectedRequestBody struct {
-		Username	string `json:"username"`
-		Pass		string `json:"password"`
+		Username string `json:"username"`
+		Pass     string `json:"password"`
 	}
 	var req expectedRequestBody
 	if UnmarshallJson(r.Body, &req) != nil {
@@ -102,7 +119,7 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 		WriteError(w, 400, "Invalid Request Body: One or more request fields are empty")
 		return
 	}
-	
+
 	userID, err := s.Queries.GetIdByUsername(r.Context(), req.Username)
 	if err != nil {
 		logging.InnerLog(fmt.Sprintf("Unexpected Error: %v", err))
@@ -134,42 +151,48 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	}
 	// Registering session
 	session, err := s.Queries.RegisterSession(r.Context(), db.RegisterSessionParams{
-		Userid: userID,
+		Userid:           userID,
 		RefreshTokenHash: refresh_token_hash[:],
-		ExpiresAt: time.Now().Add(s.SessionDuration),
+		ExpiresAt:        time.Now().Add(s.SessionDuration),
 	})
 	if err != nil {
 		logging.InnerLog(fmt.Sprintf("Unexpected Error: %v", err))
 		WriteError(w, 500, "Unexpected Error: Error registrating session on database")
 		return
 	}
-	
+
 	// Success!
 	logging.InnerLog(fmt.Sprintf("Succesfully login for userID \"%d\"", userID))
 	WriteJsonResponse(w, 200, map[string]any{
 		"refresh_token": base64.StdEncoding.EncodeToString(refresh_token),
-		"jwt": jut,
-		"logged_at": session.CreatedAt.String(),
-		"expires_at": session.ExpiresAt.String(),
+		"jwt":           jut,
+		"logged_at":     session.CreatedAt.String(),
+		"expires_at":    session.ExpiresAt.String(),
 	})
 }
 
 // AuthRefreshUser is a handler that returns a JWT from a valid refresh
 // token.
-// 
+//
 // It expects a header in the following format:
-// "Authorization: Bearer <refresh_token>"
-func AuthRefreshUser(w http.ResponseWriter, r *http.Request, s state.State)  {
+// "Authorization: Bearer <refresh_token>" 
+//
+// It returns a response in the following format:
+//
+//	{
+//	 "jwt":           string,
+//	}
+func AuthRefreshUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Token processing
 	refreshToken, err := stripBearerFromToken(r.Header)
 	if err != nil {
-		logging.InnerLog(fmt.Sprintf("Error! Invalid Authorization header: %s", r.Header.Get("Authorization")) )
+		logging.InnerLog(fmt.Sprintf("Error! Invalid Authorization header: %s", r.Header.Get("Authorization")))
 		WriteError(w, 400, "Invalid Refresh Token")
 		return
 	}
 	refreshTokenBytes, err := base64.StdEncoding.DecodeString(refreshToken)
 	if err != nil {
-		logging.InnerLog(fmt.Sprintf("Error! Invalid Authorization header: %s", r.Header.Get("Authorization")) )
+		logging.InnerLog(fmt.Sprintf("Error! Invalid Authorization header: %s", r.Header.Get("Authorization")))
 		WriteError(w, 400, "Invalid Refresh Token")
 		return
 	}
@@ -208,20 +231,22 @@ func AuthRefreshUser(w http.ResponseWriter, r *http.Request, s state.State)  {
 // field of a session entry (the one specified in the
 // Authorization header) to false so no new JWT can
 // be created from that refresh token.
-// 
+//
 // It expects a header in the following format:
-// "Authorization: Bearer <refresh-token>"
-func LogoutUser(w http.ResponseWriter, r *http.Request, s state.State)  {
+// "Authorization: Bearer <refresh-token>" 
+//
+// It just responds a 200 code on success.
+func LogoutUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Token processing
 	refreshToken, err := stripBearerFromToken(r.Header)
 	if err != nil {
-		logging.InnerLog(fmt.Sprintf("Error! Invalid Authorization header: %s", r.Header.Get("Authorization")) )
+		logging.InnerLog(fmt.Sprintf("Error! Invalid Authorization header: %s", r.Header.Get("Authorization")))
 		WriteError(w, 400, "Invalid Refresh Token")
 		return
 	}
 	refreshTokenBytes, err := base64.StdEncoding.DecodeString(refreshToken)
 	if err != nil {
-		logging.InnerLog(fmt.Sprintf("Error! Invalid Authorization header: %s", r.Header.Get("Authorization")) )
+		logging.InnerLog(fmt.Sprintf("Error! Invalid Authorization header: %s", r.Header.Get("Authorization")))
 		WriteError(w, 400, "Invalid Refresh Token")
 		return
 	}
@@ -255,6 +280,11 @@ func LogoutUser(w http.ResponseWriter, r *http.Request, s state.State)  {
 	w.WriteHeader(200)
 }
 
+// stripBearerFromToken is a helper function that
+// gets the <string> from a "Authorization: Bearer
+// <string>" header. It's useful to get
+// the either a JWT or a Refresh Token from the
+// header of a request.
 func stripBearerFromToken(h http.Header) (string, error) {
 	auth := h.Get("Authorization")
 	token, found := strings.CutPrefix(auth, "Bearer ")
@@ -264,7 +294,10 @@ func stripBearerFromToken(h http.Header) (string, error) {
 	return token, nil
 }
 
-func getId(w http.ResponseWriter, r *http.Request, s state.State) (int64, error)  {
+// getId is a helper function that validates a
+// JWT. It returns a user ID if the token is valid
+// and an error otherwise.
+func getId(w http.ResponseWriter, r *http.Request, s state.State) (int64, error) {
 	jwt, err := stripBearerFromToken(r.Header)
 	if err != nil {
 		logging.InnerLog("Error gettin jwt from request")

@@ -10,7 +10,18 @@ import (
 
 // GetUserById is a handler that returns a user object.
 //
-// It expects a "userid" declared in the pathvalue
+// It expects a request body in the following format:
+//
+//	{
+//	 "userid": int64,
+//	}
+//
+// It returns a response in the following format:
+//
+//	{
+//	 "username": string,
+//	 "profilepic": []bytes (blob),
+//	}
 func GetUserById(w http.ResponseWriter, r *http.Request, s state.State) {
 	type expectedRequestBody struct {
 		UserID int64 `json:"userid"`

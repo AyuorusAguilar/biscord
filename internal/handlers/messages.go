@@ -8,7 +8,36 @@ import (
 	"github.com/AyuorusAguilar/Biscord/internal/logging"
 	"github.com/AyuorusAguilar/Biscord/internal/state"
 )
-
+// PostMessage is a handler that process a message. 
+// If the caller provides a channel id, the message
+// will simply be validated and sended to that
+// channel, ignoring any provided userid from the
+// caller. Either way, if the doesn't provide a
+// channel-id but a user-id, the server will check
+// if a channel for a dm conversation between the
+// caller and the remitent already exists and if it
+// doesn't, it will create it. This is useful to
+// start new conversations, but it makes the call a
+// litte more expensive, so you should provide a
+// channel-id every time you can.<->
+//
+// It expects a header in the following format:
+// "Authorization: Bearer <refresh-token>" 
+// 
+// It expects a request body in the following format:
+//
+//	{
+//	 "channel": int64,
+//	 "userid": int64, 
+//	 "content": string,
+//	}
+//
+// It returns a response in the following format:
+//
+//	{
+//	 "message": string,
+//	 "created_at": Date.String(),
+//	}
 func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 	userID, err := getId(w, r, s)
 	if err != nil {
@@ -124,8 +153,36 @@ func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 	}
 	// Success
 	WriteJsonResponse(w, 200, map[string]string{
+		"message": msg.Content,
 		"created_at": msg.CreatedAt.String()})
 }
+
+// GetMessagesFromChannel is a handler that returns
+// *ALL* messages in a conversation. This will likely
+// change in the future.<->
+//
+// It expects a header in the following format:
+// "Authorization: Bearer <refresh-token>" 
+// 
+// It expects a request body in the following format:
+//
+//	{
+//	 "channel": int64,
+//	}
+//
+// It returns a response in the following format:
+//
+//	{
+//	 "ID": int64,
+//	 "Senderid": int64,
+//	 "Content": string,
+//	 "CreatedAt": Date.String(),
+//	}
+// Notice the capitalization. Unlike the other 
+// handlers, the fields it returns have the first
+// letter capitalized. This is made this way because
+// sqlc return the fields from the database this way
+// and changing it would add more load to the server.
 func GetMessagesFromChannel(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Auth
 	userID, err := getId(w, r, s)

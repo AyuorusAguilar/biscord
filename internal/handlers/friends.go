@@ -9,7 +9,20 @@ import (
 	"github.com/AyuorusAguilar/Biscord/internal/logging"
 	"github.com/AyuorusAguilar/Biscord/internal/state"
 )
-
+// AddFriend is a handler that lets the caller add
+// someone as a *friend*. At the moment there isn't
+// any validation. In the future, it's going to send
+// a friend *request* first.
+//
+// It expects a header in the following format:
+// "Authorization: Bearer <refresh-token>" 
+// It expects a request body in the following format:
+//
+//	{
+//	 "userid": int64,}
+//	}
+//
+// It just responds a 200 code on success.
 func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Authentication
 	userID, err := getId(w, r, s)
@@ -18,7 +31,7 @@ func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 	}
 	// Validation
 	type expectedRequestBody struct {
-		Target int64 `json:"target"`
+		Target int64 `json:"userid"`
 	}
 	var req expectedRequestBody
 	if UnmarshallJson(r.Body, &req) != nil {
@@ -52,6 +65,19 @@ func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Success
 	w.WriteHeader(200)
 }
+
+// DeleteFriend is a handler that deletes a *friend*
+// relation for the caller.<->
+//
+// It expects a header in the following format:
+// "Authorization: Bearer <refresh-token>" 
+// It expects a request body in the following format:
+//
+//	{
+//	 "userid": int64,}
+//	}
+//
+// It just responds a 200 code on success.
 func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Authentication
 	userID, err := getId(w, r, s)
@@ -91,6 +117,20 @@ func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Success
 	w.WriteHeader(200)
 }
+
+// GetFriends is a handler that returns *ALL* users
+// that share a *friend* relation with the caller.
+// This will likely change in the future<->
+//
+// It expects a header in the following format:
+// "Authorization: Bearer <refresh-token>" 
+// It expects a request body in the following format:
+//
+//	{
+//	 "userid": int64,}
+//	}
+//
+// It just responds a 200 code on success.
 func GetFriends(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Authentication
 	userID, err := getId(w, r, s)
