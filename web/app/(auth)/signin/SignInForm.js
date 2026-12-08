@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Button from "@/app/_components/Button";
 import TextField from "@/app/_components/TextField";
-import styles from "./SignInForm.module.css";
+import styles from "../AuthForm.module.css";
 
 export default function SignInForm() {
   const router = useRouter();

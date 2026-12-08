@@ -22,3 +22,9 @@
 .link {
   text-decoration: underline;
 }
+
+.error {
+  font-family: var(--font-condensed);
+  font-size: 1rem;
+  color: #b00020;
+}
