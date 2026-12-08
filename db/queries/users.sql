@@ -15,7 +15,11 @@ INSERT INTO users (
 SELECT EXISTS (
 	SELECT 1 FROM users
 	WHERE username = sqlc.arg(username)
-) as existe; /* Probably all queries should be usable in the sqlite3 terminal, that's the reason of this alias */
+) as existe; 
+/* Probably all queries should be usable in the sqlite3 terminal, that's the reason of this alias */
 
 -- name: GetIdByUsername :one
 SELECT id FROM users WHERE username = sqlc.arg(username);
+
+-- name: GetUserById :one
+SELECT username, profilepic FROM users WHERE id = sqlc.arg(userid);

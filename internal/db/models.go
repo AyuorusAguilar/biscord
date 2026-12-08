@@ -5,8 +5,44 @@
 package db
 
 import (
+	"database/sql"
 	"time"
 )
+
+type Channel struct {
+	ID        int64
+	Type      string
+	Name      sql.NullString
+	CreatedAt sql.NullTime
+	Image     []byte
+}
+
+type Channelmember struct {
+	Userid    int64
+	Channelid int64
+	JoinedAt  int64
+	LeftAt    int64
+}
+
+type DmChannel struct {
+	Channelid int64
+	User1id   int64
+	User2id   int64
+	CreatedAt time.Time
+}
+
+type Friend struct {
+	User1id int64
+	User2id int64
+}
+
+type Message struct {
+	ID        int64
+	Senderid  int64
+	Channelid int64
+	Content   string
+	CreatedAt time.Time
+}
 
 type Session struct {
 	ID               int64
@@ -15,13 +51,13 @@ type Session struct {
 	ExpiresAt        time.Time
 	CreatedAt        time.Time
 	ManualExpiration bool
-	Constraint       interface{}
 }
 
 type User struct {
-	ID        int64
-	Username  string
-	Pass      string
-	CreatedAt time.Time
-	UpdatedAt time.Time
+	ID         int64
+	Username   string
+	Profilepic sql.NullString
+	Pass       string
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
 }

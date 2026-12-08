@@ -8,6 +8,8 @@ import (
 )
 
 func ResetAdmin(w http.ResponseWriter, r *http.Request, s state.State) {
-	s.Queries.ResetDB(r.Context())
+	s.Queries.ResetDBUsers(r.Context())
+	s.Queries.ResetDBChannels(r.Context())
+	s.Queries.ResetDBMessages(r.Context())
 	logging.InnerLog("DATABASE RESET")
 }

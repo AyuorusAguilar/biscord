@@ -1,0 +1,109 @@
+package handlers
+
+import (
+	"fmt"
+	"net/http"
+	"strconv"
+
+	"github.com/AyuorusAguilar/Biscord/internal/db"
+	"github.com/AyuorusAguilar/Biscord/internal/logging"
+	"github.com/AyuorusAguilar/Biscord/internal/state"
+)
+
+func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
+	// Authentication
+	userID, err := getId(w, r, s)
+	if err != nil {
+		return /* getId already handled the error */
+	}
+	// Validation
+	type expectedRequestBody struct {
+		Target int64 `json:"target"`
+	}
+	var req expectedRequestBody
+	if UnmarshallJson(r.Body, &req) != nil {
+		logging.InnerLog("Error! Couldn't parse request body")
+		WriteError(w, 400, "Invalid Request Body")
+		return
+	}
+	if req.Target == userID {
+		logging.InnerLog("Error target == userid")
+		WriteError(w, 400, "Invalid Request Body: You can't befriend yourself silly! xP")
+		return
+	}
+	// Processing
+	user1id := userID
+	user2id := req.Target
+
+	if req.Target < userID {
+		user1id = req.Target
+		user2id = userID
+	}
+	// Querie
+	_, err = s.Queries.AddFriend(r.Context(), db.AddFriendParams{
+		User1id: user1id,
+		User2id: user2id,
+	})
+	if err != nil {
+		logging.InnerLog(fmt.Sprintf("Error registering friend on database: %v", err))
+		WriteError(w, 500, "Unexpected error")
+		return
+	}
+	// Success
+	w.WriteHeader(200)
+}
+func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
+	// Authentication
+	userID, err := getId(w, r, s)
+	if err != nil {
+		return /* getId already handled the error */
+	}
+	// Validation
+	target, err := strconv.ParseInt(r.PathValue("userid"), 10, 64)
+	if err != nil {
+		logging.InnerLog("Error parsing target id")
+		WriteError(w, 400, "Invalid Request Body")
+		return
+	}
+	if target == userID {
+		logging.InnerLog("Error target == userid")
+		WriteError(w, 400, "Invalid Request Body: You can't unfriend yourself silly! xP")
+		return
+	}
+	// Processing
+	user1id := userID
+	user2id := target
+
+	if target < userID {
+		user1id = target
+		user2id = userID
+	}
+	// Querie
+	_, err = s.Queries.DeleteFriend(r.Context(), db.DeleteFriendParams{
+		User1id: user1id,
+		User2id: user2id,
+	})
+	if err != nil {
+		logging.InnerLog(fmt.Sprintf("Error registering friend on database: %v", err))
+		WriteError(w, 500, "Unexpected error")
+		return
+	}
+	// Success
+	w.WriteHeader(200)
+}
+func GetFriends(w http.ResponseWriter, r *http.Request, s state.State) {
+	// Authentication
+	userID, err := getId(w, r, s)
+	if err != nil {
+		return /* getId already handled the error */
+	}
+	// Querie
+	friends, err := s.Queries.GetFriends(r.Context(), userID)
+	if err != nil {
+		logging.InnerLog(fmt.Sprintf("Error registering friend on database: %v", err))
+		WriteError(w, 500, "Unexpected error")
+		return
+	}
+	// Success
+	WriteJsonResponse(w, 200, friends)
+}

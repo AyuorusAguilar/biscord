@@ -9,11 +9,29 @@ import (
 	"context"
 )
 
-const resetDB = `-- name: ResetDB :exec
+const resetDBChannels = `-- name: ResetDBChannels :exec
+DELETE FROM channels
+`
+
+func (q *Queries) ResetDBChannels(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, resetDBChannels)
+	return err
+}
+
+const resetDBMessages = `-- name: ResetDBMessages :exec
+DELETE FROM messages
+`
+
+func (q *Queries) ResetDBMessages(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, resetDBMessages)
+	return err
+}
+
+const resetDBUsers = `-- name: ResetDBUsers :exec
 DELETE FROM users
 `
 
-func (q *Queries) ResetDB(ctx context.Context) error {
-	_, err := q.db.ExecContext(ctx, resetDB)
+func (q *Queries) ResetDBUsers(ctx context.Context) error {
+	_, err := q.db.ExecContext(ctx, resetDBUsers)
 	return err
 }

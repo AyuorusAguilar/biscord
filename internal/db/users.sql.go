@@ -7,6 +7,7 @@ package db
 
 import (
 	"context"
+	"database/sql"
 	"time"
 )
 
@@ -21,6 +22,22 @@ func (q *Queries) GetIdByUsername(ctx context.Context, username string) (int64, 
 	var id int64
 	err := row.Scan(&id)
 	return id, err
+}
+
+const getUserById = `-- name: GetUserById :one
+SELECT username, profilepic FROM users WHERE id = ?1
+`
+
+type GetUserByIdRow struct {
+	Username   string
+	Profilepic sql.NullString
+}
+
+func (q *Queries) GetUserById(ctx context.Context, userid int64) (GetUserByIdRow, error) {
+	row := q.db.QueryRowContext(ctx, getUserById, userid)
+	var i GetUserByIdRow
+	err := row.Scan(&i.Username, &i.Profilepic)
+	return i, err
 }
 
 const registerUser = `-- name: RegisterUser :one
