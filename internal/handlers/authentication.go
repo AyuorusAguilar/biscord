@@ -29,7 +29,7 @@ import (
 //
 //	{
 //	 "username": string,
-//	 "created_at": Date.String(),
+//	 "created_at": Date,
 //	}
 func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Read request
@@ -76,9 +76,9 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 
 	// Success!
 	logging.InnerLog(fmt.Sprintf("Succesfully registered user \"%s\"", user.Username))
-	WriteJsonResponse(w, 201, map[string]string{
+	WriteJsonResponse(w, 201, map[string]any{
 		"username":   user.Username,
-		"created_at": user.CreatedAt.String(),
+		"created_at": user.CreatedAt,
 	})
 }
 
@@ -99,8 +99,8 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 //	 "username": string,
 //	 "refresh_token": [base64 encoded string],
 //	 "jwt":           string,
-//	 "logged_at":     Date.String(),
-//	 "expires_at":    Date.String(),
+//	 "logged_at":     Date,
+//	 "expires_at":    Date,
 //	}
 func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Read request
@@ -180,8 +180,8 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 		"username": userData.Username,
 		"refresh_token": base64.StdEncoding.EncodeToString(refresh_token),
 		"jwt":           jut,
-		"logged_at":     session.CreatedAt.String(),
-		"expires_at":    session.ExpiresAt.String(),
+		"logged_at":     session.CreatedAt,
+		"expires_at":    session.ExpiresAt,
 	})
 }
 

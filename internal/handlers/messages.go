@@ -8,7 +8,8 @@ import (
 	"github.com/AyuorusAguilar/Biscord/internal/logging"
 	"github.com/AyuorusAguilar/Biscord/internal/state"
 )
-// PostMessage is a handler that process a message. 
+
+// PostMessage is a handler that process a message.
 // If the caller provides a channel id, the message
 // will simply be validated and sended to that
 // channel, ignoring any provided userid from the
@@ -22,13 +23,13 @@ import (
 // channel-id every time you can.<->
 //
 // It expects a header in the following format:
-// "Authorization: Bearer <jwt>" 
-// 
+// "Authorization: Bearer <jwt>"
+//
 // It expects a request body in the following format:
 //
 //	{
 //	 "channel": int64,
-//	 "userid": int64, 
+//	 "userid": int64,
 //	 "content": string,
 //	}
 //
@@ -36,7 +37,7 @@ import (
 //
 //	{
 //	 "message": string,
-//	 "created_at": Date.String(),
+//	 "created_at": Date,
 //	}
 func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 	userID, err := getId(w, r, s)
@@ -152,9 +153,9 @@ func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 		return
 	}
 	// Success
-	WriteJsonResponse(w, 200, map[string]string{
-		"message": msg.Content,
-		"created_at": msg.CreatedAt.String()})
+	WriteJsonResponse(w, 200, map[string]any{
+		"message":    msg.Content,
+		"created_at": msg.CreatedAt})
 }
 
 // GetMessagesFromChannel is a handler that returns
@@ -162,8 +163,8 @@ func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 // change in the future.<->
 //
 // It expects a header in the following format:
-// "Authorization: Bearer <jwt>" 
-// 
+// "Authorization: Bearer <jwt>"
+//
 // It expects a request body in the following format:
 //
 //	{
@@ -176,9 +177,10 @@ func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 //	 "ID": int64,
 //	 "Senderid": int64,
 //	 "Content": string,
-//	 "CreatedAt": Date.String(),
+//	 "CreatedAt": Date,
 //	}
-// Notice the capitalization. Unlike the other 
+//
+// Notice the capitalization. Unlike the other
 // handlers, the fields it returns have the first
 // letter capitalized. This is made this way because
 // sqlc return the fields from the database this way
@@ -191,7 +193,7 @@ func GetMessagesFromChannel(w http.ResponseWriter, r *http.Request, s state.Stat
 	}
 	// Reading request
 	type expectedRequestBody struct {
-		Channel   int64  `json:"channel"`
+		Channel int64 `json:"channel"`
 	}
 	var req expectedRequestBody
 	if UnmarshallJson(r.Body, &req) != nil {
@@ -230,7 +232,7 @@ func GetMessagesFromChannel(w http.ResponseWriter, r *http.Request, s state.Stat
 		}
 	}
 	// To do: Handle groups and server channels
-	
+
 	// Validation done, accepting request
 	msg, err := s.Queries.GetMessagesFromChannel(r.Context(), channelID)
 	if err != nil {
