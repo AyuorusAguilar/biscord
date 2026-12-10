@@ -126,12 +126,12 @@ func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 // "Authorization: Bearer <jwt>" 
 // It expects a request body in the following format:
 //
-//	{
+//	[{
 //	 "ID": int64,}
 //	 "Username": string,}
 //	 "Profilepic": string (base64 Blob),}
 //	 "CreatedAt": Date,}
-//	}
+//	},...]
 //
 // It just responds a 200 code on success.
 func GetFriends(w http.ResponseWriter, r *http.Request, s state.State) {
