@@ -9,13 +9,14 @@ import (
 	"github.com/AyuorusAguilar/Biscord/internal/logging"
 	"github.com/AyuorusAguilar/Biscord/internal/state"
 )
+
 // AddFriend is a handler that lets the caller add
 // someone as a *friend*. At the moment there isn't
 // any validation. In the future, it's going to send
 // a friend *request* first.
 //
 // It expects a header in the following format:
-// "Authorization: Bearer <jwt>" 
+// "Authorization: Bearer <jwt>"
 // It expects a request body in the following format:
 //
 //	{
@@ -70,7 +71,7 @@ func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 // relation for the caller.<->
 //
 // It expects a header in the following format:
-// "Authorization: Bearer <jwt>" 
+// "Authorization: Bearer <jwt>"
 // It expects a request body in the following format:
 //
 //	{
@@ -123,15 +124,22 @@ func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 // This will likely change in the future<->
 //
 // It expects a header in the following format:
-// "Authorization: Bearer <jwt>" 
+// "Authorization: Bearer <jwt>"
 // It expects a request body in the following format:
 //
-//	[{
-//	 "ID": int64,}
-//	 "Username": string,}
-//	 "Profilepic": string (base64 Blob),}
-//	 "CreatedAt": Date,}
-//	},...]
+//		[{
+//		 "ID": int64,
+//		 "Username": string,
+//		 "Profilepic": {
+//			 "String": String,
+//			 "Valid": false, (All this field does is expressing if the other field is empty))
+//	  },
+//		 "CreatedAt": Date,
+//		 "Channelid": {
+//			 "int64": int64,
+//			 "Valid": bool, (All this field does is expressing if the other field is empty)
+//	  },,
+//		},...]
 //
 // It just responds a 200 code on success.
 func GetFriends(w http.ResponseWriter, r *http.Request, s state.State) {

@@ -14,18 +14,21 @@ DELETE FROM friends WHERE
 RETURNING *;
 
 -- name: GetFriends :many
-SELECT users.id, users.username, users.profilepic, users.created_at FROM users
+SELECT users.id, users.username, users.profilepic, users.created_at, dm_channels.channelID FROM users
 	INNER JOIN (SELECT
 		CAST(
 			CASE
-				WHEN user1id = sqlc.arg(userid) THEN user2id
-				ELSE user1id
+				WHEN friends.user1id = sqlc.arg(userid) THEN friends.user2id
+				ELSE friends.user1id
 			END AS INTEGER
 		) AS friendid
 		FROM friends
 		WHERE user1id = sqlc.arg(userid) OR user2id = sqlc.arg(userid))
 	AS ids
-	ON users.id = ids.friendid;
+	ON users.id = ids.friendid
+	LEFT JOIN dm_channels
+	ON (dm_channels.user1ID = users.id AND dm_channels.user2ID = sqlc.arg(userid)) 
+	OR (dm_channels.user2ID = users.id AND dm_channels.user1ID = sqlc.arg(userid));
 
 -- name: IsFriend :one
 SELECT EXISTS (
