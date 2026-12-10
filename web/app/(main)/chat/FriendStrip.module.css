@@ -1,0 +1,55 @@
+.strip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 32px;
+  padding: 12px 24px;
+  background: #202020;
+}
+
+.withActive {
+  align-items: flex-end;
+  height: 176px;
+  padding-bottom: 0;
+}
+
+.side {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.withActive .side {
+  padding-bottom: 20px;
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 400;
+  line-height: 1;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.status {
+  padding: 4px 16px;
+  background: #d9d9d9;
+  font-family: var(--font-condensed);
+  font-size: 1.25rem;
+}
+
+.others {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 6px;
+}

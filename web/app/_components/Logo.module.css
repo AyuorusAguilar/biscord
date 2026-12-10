@@ -1,0 +1,13 @@
+.logo {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 160px;
+  height: 40px;
+  border: 1px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  text-transform: uppercase;
+}

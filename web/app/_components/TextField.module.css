@@ -1,0 +1,26 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-family: var(--font-condensed);
+  font-size: 0.875rem;
+  text-transform: uppercase;
+  color: #333333;
+}
+
+.input {
+  padding: 8px 0;
+  border: none;
+  border-bottom: 2px solid #000000;
+  background: transparent;
+  font-family: var(--font-condensed);
+  font-size: 1.25rem;
+  outline: none;
+}
+
+.input:focus {
+  border-bottom-width: 4px;
+}

@@ -1,0 +1,14 @@
+.tab {
+  position: relative;
+  flex-shrink: 0;
+  width: 184px;
+  height: 152px;
+  background: #ffffff;
+}
+
+.portrait {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+}

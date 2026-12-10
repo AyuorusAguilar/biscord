@@ -1,0 +1,47 @@
+.group {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.mine {
+  justify-content: flex-end;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 600px;
+}
+
+.mine .body {
+  align-items: flex-end;
+}
+
+.meta {
+  display: flex;
+  gap: 8px;
+  font-family: var(--font-condensed);
+  font-size: 0.75rem;
+  color: #555555;
+  text-transform: uppercase;
+}
+
+.author {
+  font-weight: 500;
+  color: #000000;
+}
+
+.message {
+  padding: 8px 16px;
+  border-bottom: 4px solid #8c8c8c;
+  background: #000000;
+  color: #ffffff;
+  font-family: var(--font-condensed);
+  font-size: 1rem;
+}
+
+.mine .message {
+  border-bottom-color: #d9d9d9;
+}

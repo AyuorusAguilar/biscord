@@ -1,0 +1,14 @@
+.input {
+  width: 180px;
+  padding: 4px 0;
+  border: none;
+  border-bottom: 1px solid #000000;
+  background: transparent;
+  font-family: var(--font-condensed);
+  font-size: 0.875rem;
+}
+
+.input::placeholder {
+  color: #000000;
+  text-transform: uppercase;
+}
