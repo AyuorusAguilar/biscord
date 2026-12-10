@@ -96,6 +96,7 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 // It returns a response in the following format:
 //
 //	{
+//	 "username": string,
 //	 "refresh_token": [base64 encoded string],
 //	 "jwt":           string,
 //	 "logged_at":     Date.String(),
@@ -120,13 +121,25 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 		return
 	}
 
-	userID, err := s.Queries.GetIdByUsername(r.Context(), req.Username)
+	userData, err := s.Queries.GetLoginDataByUsername(r.Context(), req.Username)
 	if err != nil {
 		logging.InnerLog(fmt.Sprintf("Unexpected Error: %v", err))
 		WriteError(w, 400, "Unexpected Error: Error consulting account existence")
 		return
 	}
-	if last_session, err := s.Queries.GetLastSession(r.Context(), userID); err == nil {
+	match, err := argon2id.ComparePasswordAndHash(req.Pass, userData.Pass);
+	if !match {
+		logging.InnerLog(fmt.Sprintf("Error! Incorrect password", err))
+		WriteError(w, 400, "Invalid Request Body: Incorrect password")
+		return
+	}
+	if err != nil {
+		logging.InnerLog(fmt.Sprintf("Error! Invalid password", err))
+		WriteError(w, 400, "Invalid Request Body: Invalid password")
+		return
+	}
+
+	if last_session, err := s.Queries.GetLastSession(r.Context(), userData.ID); err == nil {
 		if last_session.ExpiresAt.After(time.Now()) {
 			_, err := s.Queries.ExpireSession(r.Context(), last_session.ID)
 			if err != nil {
@@ -143,7 +156,7 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 		WriteError(w, 500, "Unexpected Error: Error creating refresh token")
 		return
 	}
-	jut, err := token.CreateJWT(int(userID), s.K, s.JWTDuration)
+	jut, err := token.CreateJWT(int(userData.ID), s.K, s.JWTDuration)
 	if err != nil {
 		logging.InnerLog(fmt.Sprintf("Unexpected Error: %v", err))
 		WriteError(w, 500, "Unexpected Error: Error creating JWT")
@@ -151,7 +164,7 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	}
 	// Registering session
 	session, err := s.Queries.RegisterSession(r.Context(), db.RegisterSessionParams{
-		Userid:           userID,
+		Userid:           userData.ID,
 		RefreshTokenHash: refresh_token_hash[:],
 		ExpiresAt:        time.Now().Add(s.SessionDuration),
 	})
@@ -162,8 +175,9 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	}
 
 	// Success!
-	logging.InnerLog(fmt.Sprintf("Succesfully login for userID \"%d\"", userID))
+	logging.InnerLog(fmt.Sprintf("Succesfully login for userID \"%d\"", userData.ID))
 	WriteJsonResponse(w, 200, map[string]any{
+		"username": userData.Username,
 		"refresh_token": base64.StdEncoding.EncodeToString(refresh_token),
 		"jwt":           jut,
 		"logged_at":     session.CreatedAt.String(),

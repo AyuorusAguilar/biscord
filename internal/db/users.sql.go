@@ -11,17 +11,23 @@ import (
 	"time"
 )
 
-const getIdByUsername = `-- name: GetIdByUsername :one
+const getLoginDataByUsername = `-- name: GetLoginDataByUsername :one
 
-SELECT id FROM users WHERE username = ?1
+SELECT id, username, pass FROM users WHERE username = ?1
 `
 
+type GetLoginDataByUsernameRow struct {
+	ID       int64
+	Username string
+	Pass     string
+}
+
 // Probably all queries should be usable in the sqlite3 terminal, that's the reason of this alias
-func (q *Queries) GetIdByUsername(ctx context.Context, username string) (int64, error) {
-	row := q.db.QueryRowContext(ctx, getIdByUsername, username)
-	var id int64
-	err := row.Scan(&id)
-	return id, err
+func (q *Queries) GetLoginDataByUsername(ctx context.Context, username string) (GetLoginDataByUsernameRow, error) {
+	row := q.db.QueryRowContext(ctx, getLoginDataByUsername, username)
+	var i GetLoginDataByUsernameRow
+	err := row.Scan(&i.ID, &i.Username, &i.Pass)
+	return i, err
 }
 
 const getUserById = `-- name: GetUserById :one
