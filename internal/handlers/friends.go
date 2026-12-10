@@ -127,7 +127,10 @@ func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 // It expects a request body in the following format:
 //
 //	{
-//	 "userid": int64,}
+//	 "ID": int64,}
+//	 "Username": string,}
+//	 "Profilepic": string (base64 Blob),}
+//	 "CreatedAt": Date,}
 //	}
 //
 // It just responds a 200 code on success.
