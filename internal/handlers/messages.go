@@ -22,7 +22,7 @@ import (
 // channel-id every time you can.<->
 //
 // It expects a header in the following format:
-// "Authorization: Bearer <refresh-token>" 
+// "Authorization: Bearer <jwt>" 
 // 
 // It expects a request body in the following format:
 //
@@ -162,7 +162,7 @@ func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 // change in the future.<->
 //
 // It expects a header in the following format:
-// "Authorization: Bearer <refresh-token>" 
+// "Authorization: Bearer <jwt>" 
 // 
 // It expects a request body in the following format:
 //
