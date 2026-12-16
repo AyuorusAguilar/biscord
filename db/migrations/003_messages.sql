@@ -24,8 +24,8 @@ CREATE TABLE messages (
 	channelID INTEGER NOT NULL,
 	content TEXT NOT NULL,
 	created_at TIMESTAMP NOT NULL,
-	CONSTRAINT FK_senderID FOREIGN KEY (senderID) REFERENCES users(id),
-	CONSTRAINT FK_channelID FOREIGN KEY (channelID) REFERENCES channels(id)
+	CONSTRAINT FK_senderID FOREIGN KEY (senderID) REFERENCES users(id) ON DELETE CASCADE,
+	CONSTRAINT FK_channelID FOREIGN KEY (channelID) REFERENCES channels(id) ON DELETE CASCADE
 );
 
 CREATE TABLE channelmembers (

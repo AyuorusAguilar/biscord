@@ -10,7 +10,7 @@ import (
 )
 
 const resetDBChannels = `-- name: ResetDBChannels :exec
-DELETE FROM channels
+DELETE FROM messages
 `
 
 func (q *Queries) ResetDBChannels(ctx context.Context) error {
@@ -19,7 +19,7 @@ func (q *Queries) ResetDBChannels(ctx context.Context) error {
 }
 
 const resetDBMessages = `-- name: ResetDBMessages :exec
-DELETE FROM messages
+DELETE FROM channels
 `
 
 func (q *Queries) ResetDBMessages(ctx context.Context) error {

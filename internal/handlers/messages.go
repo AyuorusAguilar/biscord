@@ -41,6 +41,7 @@ import (
 // 	 "Username" : string, (This is the sender username)
 //	 "Content": string,
 //	 "CreatedAt": Date,
+//	 "CreatedChannelId": int64 (if the call didn't create any channel, this field's value is 0)
 //	}
 func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 	userID, err := getId(w, r, s)
@@ -89,7 +90,7 @@ func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 			User1id: id1,
 			User2id: id2,
 		})
-		logging.InnerLog(fmt.Sprintf("channelID: %d", channelID))
+		logging.InnerLog(fmt.Sprintf("The requested channelID didn't exist or it wasn't provided: %d", channelID))
 		if err != nil {
 			channelID, err = s.Queries.CreateChannel(r.Context(), "DM")
 			logging.InnerLog(fmt.Sprintf("Created channel. ID: %d", channelID))
@@ -163,7 +164,8 @@ func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 		"Senderid" : msg.Senderid,
 		"SenderUsername" : username,
 		"Content":   msg.Content,
-		"CreatedAt": msg.CreatedAt})
+		"CreatedAt": msg.CreatedAt,
+		"CreatedChannelId": channelID})
 }
 
 // GetMessagesFromChannel is a handler that returns
