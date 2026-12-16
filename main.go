@@ -77,10 +77,10 @@ func main() {
 	route(mux, s)
 	// Api routes
 	//		Authentication
-	mux.HandleFunc("/api/register", logging.LogApiMiddleware("/api/register", handlers.StateHandlerFuncMiddleware(s, handlers.RegisterUser)))
+	mux.HandleFunc("PUT /api/register", logging.LogApiMiddleware("/api/register", handlers.StateHandlerFuncMiddleware(s, handlers.RegisterUser)))
 	mux.HandleFunc("/api/login", logging.LogApiMiddleware("/api/login", handlers.StateHandlerFuncMiddleware(s, handlers.LoginUser)))
 	mux.HandleFunc("/api/auth", logging.LogApiMiddleware("/api/auth", handlers.StateHandlerFuncMiddleware(s, handlers.AuthRefreshUser)))
-	mux.HandleFunc("/api/logout", logging.LogApiMiddleware("/api/login", handlers.StateHandlerFuncMiddleware(s, handlers.LogoutUser)))
+	mux.HandleFunc("/api/logout", logging.LogApiMiddleware("/api/logout", handlers.StateHandlerFuncMiddleware(s, handlers.LogoutUser)))
 	//		User
 	mux.HandleFunc("GET /api/user/", logging.LogApiMiddleware("GET /api/user/", handlers.StateHandlerFuncMiddleware(s, handlers.GetUserById)))
 	// 		Messages
@@ -88,11 +88,11 @@ func main() {
 	mux.HandleFunc("GET		/api/messages", logging.LogApiMiddleware("GET /api/messages", handlers.StateHandlerFuncMiddleware(s, handlers.GetMessagesFromChannel)))
 	// 		Friends
 	mux.HandleFunc("GET		/api/friends/", logging.LogApiMiddleware("GET /api/friends/", handlers.StateHandlerFuncMiddleware(s, handlers.GetFriends)))
-	mux.HandleFunc("POST	/api/friends/", logging.LogApiMiddleware("POST /api/friends/{userid}", handlers.StateHandlerFuncMiddleware(s, handlers.AddFriend)))
-	mux.HandleFunc("DELETE	/api/friends/", logging.LogApiMiddleware("DELETE /api/friends/{userid}", handlers.StateHandlerFuncMiddleware(s, handlers.DeleteFriend)))
+	mux.HandleFunc("POST	/api/friends/", logging.LogApiMiddleware("POST /api/friends/", handlers.StateHandlerFuncMiddleware(s, handlers.AddFriend)))
+	mux.HandleFunc("DELETE	/api/friends/", logging.LogApiMiddleware("DELETE /api/friends/", handlers.StateHandlerFuncMiddleware(s, handlers.DeleteFriend)))
 
 	//		Admin
-	mux.HandleFunc("/api/reset", logging.LogApiMiddleware("/login", handlers.StateHandlerFuncMiddleware(s, handlers.ResetAdmin)))
+	mux.HandleFunc("/api/reset", logging.LogApiMiddleware("/api/reset", handlers.StateHandlerFuncMiddleware(s, handlers.ResetAdmin)))
 	// Server configuraiton
 	server := &http.Server{
 		Addr:           ":8080",

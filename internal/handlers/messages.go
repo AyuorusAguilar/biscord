@@ -36,14 +36,19 @@ import (
 // It returns a response in the following format:
 //
 //	{
-//	 "message": string,
-//	 "created_at": Date,
+// 	 "ID" : int64,
+// 	 "Senderid" : int64,
+// 	 "Username" : string, (This is the sender username)
+//	 "Content": string,
+//	 "CreatedAt": Date,
 //	}
 func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 	userID, err := getId(w, r, s)
 	if err != nil {
 		return /* getId already handled the error */
 	}
+	sender, err := s.Queries.GetUserById(r.Context(), userID) /* To do (Check error) */
+	username := sender.Username
 	// Reading request or whatever idk im tired of this stuff
 	type expectedRequestBody struct {
 		Channel   int64  `json:"channel"`
@@ -154,8 +159,11 @@ func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 	}
 	// Success
 	WriteJsonResponse(w, 200, map[string]any{
-		"message":    msg.Content,
-		"created_at": msg.CreatedAt})
+		"Id" : msg.ID,
+		"Senderid" : msg.Senderid,
+		"SenderUsername" : username,
+		"Content":   msg.Content,
+		"CreatedAt": msg.CreatedAt})
 }
 
 // GetMessagesFromChannel is a handler that returns
@@ -176,6 +184,7 @@ func PostMessage(w http.ResponseWriter, r *http.Request, s state.State) {
 //	{
 //	 "ID": int64,
 //	 "Senderid": int64,
+//	 "Username": string, (This is the sender username)
 //	 "Content": string,
 //	 "CreatedAt": Date,
 //	}
@@ -234,12 +243,12 @@ func GetMessagesFromChannel(w http.ResponseWriter, r *http.Request, s state.Stat
 	// To do: Handle groups and server channels
 
 	// Validation done, accepting request
-	msg, err := s.Queries.GetMessagesFromChannel(r.Context(), channelID)
+	msgs, err := s.Queries.GetMessagesFromChannel(r.Context(), channelID)
 	if err != nil {
-		logging.InnerLog(fmt.Sprintf("Error registering message on database: %v", err))
+		logging.InnerLog(fmt.Sprintf("Error getting messages from the database: %v", err))
 		WriteError(w, 500, "Unexpected error")
 		return
 	}
 	// Success
-	WriteJsonResponse(w, 200, msg)
+	WriteJsonResponse(w, 200, msgs)
 }

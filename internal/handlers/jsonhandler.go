@@ -33,7 +33,10 @@ func WriteJsonResponse(w http.ResponseWriter, statusCode int, jsonBody any) erro
 
 func WriteError(w http.ResponseWriter, statusCode int, message string) {
 	w.WriteHeader(statusCode)
-	w.Header().Add("Content-Type", "text/html")
+	w.Header().Add("Content-Type", "application/json")
 	w.Header().Add("Content-Type", "charset=utf-8")
-	w.Write([]byte(message))
+	data, _ := json.Marshal(map[string]string{
+		"error": message,
+	})
+	w.Write(data)
 }

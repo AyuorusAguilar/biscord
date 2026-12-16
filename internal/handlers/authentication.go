@@ -25,7 +25,7 @@ import (
 //	 "password": "userpass"
 //	}
 //
-// It returns a response in the following format:
+// It returns a 201 CREATED code and a response in the following format:
 //
 //	{
 //	 "username": string,
@@ -93,7 +93,7 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 //	 "password": "userpass"
 //	}
 //
-// It returns a response in the following format:
+// It returns a 200 OK code and a response in the following format:
 //
 //	{
 //	 "username": string,
@@ -124,17 +124,17 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	userData, err := s.Queries.GetLoginDataByUsername(r.Context(), req.Username)
 	if err != nil {
 		logging.InnerLog(fmt.Sprintf("Unexpected Error: %v", err))
-		WriteError(w, 400, "Unexpected Error: Error consulting account existence")
+		WriteError(w, 400, "Unexpected Error: Error consulting account existence, make sure username and password are correct!")
 		return
 	}
-	match, err := argon2id.ComparePasswordAndHash(req.Pass, userData.Pass);
+	match, err := argon2id.ComparePasswordAndHash(req.Pass, userData.Pass)
 	if !match {
-		logging.InnerLog(fmt.Sprintf("Error! Incorrect password", err))
+		logging.InnerLog("Error! Incorrect password")
 		WriteError(w, 400, "Invalid Request Body: Incorrect password")
 		return
 	}
 	if err != nil {
-		logging.InnerLog(fmt.Sprintf("Error! Invalid password", err))
+		logging.InnerLog("Error! Invalid password")
 		WriteError(w, 400, "Invalid Request Body: Invalid password")
 		return
 	}
@@ -177,7 +177,7 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Success!
 	logging.InnerLog(fmt.Sprintf("Succesfully login for userID \"%d\"", userData.ID))
 	WriteJsonResponse(w, 200, map[string]any{
-		"username": userData.Username,
+		"username":      userData.Username,
 		"refresh_token": base64.StdEncoding.EncodeToString(refresh_token),
 		"jwt":           jut,
 		"logged_at":     session.CreatedAt,
@@ -189,12 +189,12 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 // token.
 //
 // It expects a header in the following format:
-// "Authorization: Bearer <refresh_token>" 
+// "Authorization: Bearer <refresh_token>"
 //
 // It returns a response in the following format:
 //
 //	{
-//	 "jwt":           string,
+//	 "jwt":	string,
 //	}
 func AuthRefreshUser(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Token processing
@@ -247,7 +247,7 @@ func AuthRefreshUser(w http.ResponseWriter, r *http.Request, s state.State) {
 // be created from that refresh token.
 //
 // It expects a header in the following format:
-// "Authorization: Bearer <refresh-token>" 
+// "Authorization: Bearer <refresh-token>"
 //
 // It just responds a 200 code on success.
 func LogoutUser(w http.ResponseWriter, r *http.Request, s state.State) {

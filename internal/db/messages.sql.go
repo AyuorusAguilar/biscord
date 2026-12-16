@@ -119,7 +119,10 @@ func (q *Queries) GetDMMembers(ctx context.Context, id int64) (GetDMMembersRow, 
 }
 
 const getMessagesFromChannel = `-- name: GetMessagesFromChannel :many
-SELECT id, senderID, content, created_at FROM messages WHERE channelID = ?1
+SELECT messages.id, messages.senderID, messages.content, messages.created_at, users.username
+    FROM messages 
+    INNER JOIN users on users.username = messages.senderID
+    WHERE channelID = ?1
 `
 
 type GetMessagesFromChannelRow struct {
@@ -127,6 +130,7 @@ type GetMessagesFromChannelRow struct {
 	Senderid  int64
 	Content   string
 	CreatedAt time.Time
+	Username  string
 }
 
 func (q *Queries) GetMessagesFromChannel(ctx context.Context, channelid int64) ([]GetMessagesFromChannelRow, error) {
@@ -143,6 +147,7 @@ func (q *Queries) GetMessagesFromChannel(ctx context.Context, channelid int64) (
 			&i.Senderid,
 			&i.Content,
 			&i.CreatedAt,
+			&i.Username,
 		); err != nil {
 			return nil, err
 		}

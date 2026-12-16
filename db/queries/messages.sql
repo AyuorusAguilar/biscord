@@ -21,7 +21,10 @@ INSERT INTO messages (
 ) RETURNING *;
 
 -- name: GetMessagesFromChannel :many
-SELECT id, senderID, content, created_at FROM messages WHERE channelID = sqlc.arg(channelID);
+SELECT messages.id, messages.senderID, messages.content, messages.created_at, users.username
+    FROM messages 
+    INNER JOIN users on users.username = messages.senderID
+    WHERE channelID = sqlc.arg(channelID);
 
 -- name: GetChannelType :one
 SELECT type from channels WHERE id = sqlc.arg(channelID);

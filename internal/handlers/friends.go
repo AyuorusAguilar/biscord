@@ -3,7 +3,6 @@ package handlers
 import (
 	"fmt"
 	"net/http"
-	"strconv"
 
 	"github.com/AyuorusAguilar/Biscord/internal/db"
 	"github.com/AyuorusAguilar/Biscord/internal/logging"
@@ -23,7 +22,7 @@ import (
 //	 "userid": int64,}
 //	}
 //
-// It just responds a 200 code on success.
+// It just responds a 200 OK code on success.
 func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Authentication
 	userID, err := getId(w, r, s)
@@ -64,6 +63,7 @@ func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 		return
 	}
 	// Success
+	logging.InnerLog(fmt.Sprintf("User with id %d successfully befriended user with id %d", userID, req.Target))
 	w.WriteHeader(200)
 }
 
@@ -78,7 +78,7 @@ func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 //	 "userid": int64,}
 //	}
 //
-// It just responds a 200 code on success.
+// It just responds a 200 OK code on success.
 func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Authentication
 	userID, err := getId(w, r, s)
@@ -86,23 +86,26 @@ func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 		return /* getId already handled the error */
 	}
 	// Validation
-	target, err := strconv.ParseInt(r.PathValue("userid"), 10, 64)
-	if err != nil {
-		logging.InnerLog("Error parsing target id")
+	type expectedRequestBody struct {
+		Target int64 `json:"userid"`
+	}
+	var req expectedRequestBody
+	if UnmarshallJson(r.Body, &req) != nil {
+		logging.InnerLog("Error! Couldn't parse request body")
 		WriteError(w, 400, "Invalid Request Body")
 		return
 	}
-	if target == userID {
+	if req.Target == userID {
 		logging.InnerLog("Error target == userid")
 		WriteError(w, 400, "Invalid Request Body: You can't unfriend yourself silly! xP")
 		return
 	}
 	// Processing
 	user1id := userID
-	user2id := target
+	user2id :=  req.Target
 
-	if target < userID {
-		user1id = target
+	if  req.Target < userID {
+		user1id =  req.Target
 		user2id = userID
 	}
 	// Querie
@@ -116,6 +119,7 @@ func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 		return
 	}
 	// Success
+	logging.InnerLog(fmt.Sprintf("User with id %d successfully unfriended user with id %d", userID, req.Target))
 	w.WriteHeader(200)
 }
 
@@ -127,21 +131,21 @@ func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 // "Authorization: Bearer <jwt>"
 // It expects a request body in the following format:
 //
-//		[{
-//		 "ID": int64,
-//		 "Username": string,
-//		 "Profilepic": {
-//			 "String": String,
-//			 "Valid": false, (All this field does is expressing if the other field is empty))
-//	  },
-//		 "CreatedAt": Date,
-//		 "Channelid": {
-//			 "int64": int64,
-//			 "Valid": bool, (All this field does is expressing if the other field is empty)
-//	  },,
-//		},...]
+//	[{
+//	 "ID": int64,
+//	 "Username": string,
+//	 "Profilepic": {
+//		 "String": String,
+//		 "Valid": false, (All this field does is expressing if the other field is empty))
+//	   },
+//	 "CreatedAt": Date,
+//	 "Channelid": {
+//		 "int64": int64,
+//		 "Valid": bool, (All this field does is expressing if the other field is empty)
+//	   },
+//	},...]
 //
-// It just responds a 200 code on success.
+// It responds a 200 OK  code on success.
 func GetFriends(w http.ResponseWriter, r *http.Request, s state.State) {
 	// Authentication
 	userID, err := getId(w, r, s)
