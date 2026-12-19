@@ -102,10 +102,10 @@ func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 	}
 	// Processing
 	user1id := userID
-	user2id :=  req.Target
+	user2id := req.Target
 
-	if  req.Target < userID {
-		user1id =  req.Target
+	if req.Target < userID {
+		user1id = req.Target
 		user2id = userID
 	}
 	// Querie
@@ -160,5 +160,6 @@ func GetFriends(w http.ResponseWriter, r *http.Request, s state.State) {
 		return
 	}
 	// Success
+	logging.InnerLog(fmt.Sprintf("Successfully served friends!: %v", friends))
 	WriteJsonResponse(w, 200, friends)
 }

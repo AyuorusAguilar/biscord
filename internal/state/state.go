@@ -12,4 +12,5 @@ type State struct {
 	K string
 	JWTDuration time.Duration
 	SessionDuration time.Duration
+	ChatListeners map[int64]chan string
 }

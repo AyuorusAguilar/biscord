@@ -56,6 +56,7 @@ func main() {
 		JWTDuration:     time.Duration(JWT_DURATION) * time.Minute,
 		SessionDuration: time.Duration(SESSION_DURATION) * time.Minute,
 		Queries:         db.New(database),
+		ChatListeners: make(map[int64]chan string),
 	}
 
 	// Enable *ON DELETE CASCADE* behavior
@@ -86,6 +87,8 @@ func main() {
 	// 		Messages
 	mux.HandleFunc("POST	/api/messages", logging.LogApiMiddleware("POST /api/messages", handlers.StateHandlerFuncMiddleware(s, handlers.PostMessage)))
 	mux.HandleFunc("GET		/api/messages", logging.LogApiMiddleware("GET /api/messages", handlers.StateHandlerFuncMiddleware(s, handlers.GetMessagesFromChannel)))
+	// Websocket :O
+	mux.HandleFunc("/api/messages/ws", logging.LogApiMiddleware("/api/messages/ws", handlers.StateHandlerFuncMiddleware(s, handlers.ChannelWebSocket)))
 	// 		Friends
 	mux.HandleFunc("GET		/api/friends/", logging.LogApiMiddleware("GET /api/friends/", handlers.StateHandlerFuncMiddleware(s, handlers.GetFriends)))
 	mux.HandleFunc("POST	/api/friends/", logging.LogApiMiddleware("POST /api/friends/", handlers.StateHandlerFuncMiddleware(s, handlers.AddFriend)))

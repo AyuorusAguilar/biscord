@@ -53,7 +53,7 @@ func (q *Queries) DeleteFriend(ctx context.Context, arg DeleteFriendParams) (Fri
 }
 
 const getFriends = `-- name: GetFriends :many
-SELECT users.id, users.username, users.profilepic, users.created_at, dm_channels.channelID FROM users
+SELECT users.id, users.username, users.profilepic, users.created_at, COALESCE(dm_channels.channelID, 0) AS channelID FROM users
 	INNER JOIN (SELECT
 		CAST(
 			CASE
@@ -75,7 +75,7 @@ type GetFriendsRow struct {
 	Username   string
 	Profilepic sql.NullString
 	CreatedAt  time.Time
-	Channelid  sql.NullInt64
+	Channelid  int64
 }
 
 func (q *Queries) GetFriends(ctx context.Context, userid int64) ([]GetFriendsRow, error) {

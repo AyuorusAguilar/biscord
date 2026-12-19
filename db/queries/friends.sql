@@ -14,7 +14,7 @@ DELETE FROM friends WHERE
 RETURNING *;
 
 -- name: GetFriends :many
-SELECT users.id, users.username, users.profilepic, users.created_at, dm_channels.channelID FROM users
+SELECT users.id, users.username, users.profilepic, users.created_at, COALESCE(dm_channels.channelID, 0) AS channelID FROM users
 	INNER JOIN (SELECT
 		CAST(
 			CASE
