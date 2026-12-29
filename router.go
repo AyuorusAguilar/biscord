@@ -11,7 +11,7 @@ import (
 	"github.com/AyuorusAguilar/Biscord/internal/state"
 )
 
-func route(mux *http.ServeMux, s state.State) {
+func route(mux *http.ServeMux, s *state.State) {
 	routes := openDict()
 	for route, filepath := range routes {
 		mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {

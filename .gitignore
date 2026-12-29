@@ -2,3 +2,4 @@ log.txt
 static
 data.db
 .bruno
+sqlc.exe

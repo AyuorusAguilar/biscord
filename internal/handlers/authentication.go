@@ -31,7 +31,7 @@ import (
 //	 "username": string,
 //	 "created_at": Date,
 //	}
-func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
+func RegisterUser(w http.ResponseWriter, r *http.Request, s *state.State) {
 	// Read request
 	type expectedRequestBody struct {
 		Username string `json:"username"`
@@ -102,7 +102,7 @@ func RegisterUser(w http.ResponseWriter, r *http.Request, s state.State) {
 //	 "logged_at":     Date,
 //	 "expires_at":    Date,
 //	}
-func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
+func LoginUser(w http.ResponseWriter, r *http.Request, s *state.State) {
 	// Read request
 	type expectedRequestBody struct {
 		Username string `json:"username"`
@@ -196,7 +196,7 @@ func LoginUser(w http.ResponseWriter, r *http.Request, s state.State) {
 //	{
 //	 "jwt":	string,
 //	}
-func AuthRefreshUser(w http.ResponseWriter, r *http.Request, s state.State) {
+func AuthRefreshUser(w http.ResponseWriter, r *http.Request, s *state.State) {
 	// Token processing
 	refreshToken, err := stripBearerFromToken(r.Header)
 	if err != nil {
@@ -250,7 +250,7 @@ func AuthRefreshUser(w http.ResponseWriter, r *http.Request, s state.State) {
 // "Authorization: Bearer <refresh-token>"
 //
 // It just responds a 200 code on success.
-func LogoutUser(w http.ResponseWriter, r *http.Request, s state.State) {
+func LogoutUser(w http.ResponseWriter, r *http.Request, s *state.State) {
 	// Token processing
 	refreshToken, err := stripBearerFromToken(r.Header)
 	if err != nil {
@@ -311,7 +311,7 @@ func stripBearerFromToken(h http.Header) (string, error) {
 // getId is a helper function that validates a
 // JWT. It returns a user ID if the token is valid
 // and an error otherwise.
-func getId(w http.ResponseWriter, r *http.Request, s state.State) (int64, error) {
+func getId(w http.ResponseWriter, r *http.Request, s *state.State) (int64, error) {
 	jwt, err := stripBearerFromToken(r.Header)
 	if err != nil {
 		logging.InnerLog("Error gettin jwt from request")

@@ -22,7 +22,7 @@ import (
 //	 "username": string,
 //	 "profilepic": []bytes (blob),
 //	}
-func GetUserById(w http.ResponseWriter, r *http.Request, s state.State) {
+func GetUserById(w http.ResponseWriter, r *http.Request, s *state.State) {
 	type expectedRequestBody struct {
 		UserID int64 `json:"userid"`
 	}

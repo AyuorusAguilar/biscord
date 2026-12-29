@@ -26,6 +26,17 @@ SELECT messages.id, messages.senderID, messages.content, messages.created_at, CO
     LEFT JOIN users on users.id = messages.senderID
     WHERE channelID = sqlc.arg(channelID);
 
+-- name: GetDMChannelsByUser :many
+SELECT channelID from dm_channels WHERE user1id = sqlc.arg(userid) OR user2id = sqlc.arg(userid);
+
+-- name: GetGroupChannelsByUser :many
+SELECT channelID as id from channelmembers WHERE userID = sqlc.arg(userid);
+
+-- name: GetChannelsUserHasAccessToById :many
+SELECT channelID AS ChannelID from dm_channels WHERE user1id = sqlc.arg(userid) OR user2id = sqlc.arg(userid)
+UNION
+SELECT channelID AS ChannelID from channelmembers WHERE userID = sqlc.arg(userid);
+
 -- name: GetChannelType :one
 SELECT type from channels WHERE id = sqlc.arg(channelID);
 

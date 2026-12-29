@@ -70,6 +70,35 @@ func (q *Queries) GetChannelType(ctx context.Context, channelid int64) (string, 
 	return type_, err
 }
 
+const getChannelsUserHasAccessToById = `-- name: GetChannelsUserHasAccessToById :many
+SELECT channelID AS ChannelID from dm_channels WHERE user1id = ?1 OR user2id = ?1
+UNION
+SELECT channelID AS ChannelID from channelmembers WHERE userID = ?1
+`
+
+func (q *Queries) GetChannelsUserHasAccessToById(ctx context.Context, userid int64) ([]int64, error) {
+	rows, err := q.db.QueryContext(ctx, getChannelsUserHasAccessToById, userid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var channelid int64
+		if err := rows.Scan(&channelid); err != nil {
+			return nil, err
+		}
+		items = append(items, channelid)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getDMChannelIdByMembersId = `-- name: GetDMChannelIdByMembersId :one
 SELECT channelID FROM dm_channels WHERE user1ID = ?1 AND user2ID = ?2
 `
@@ -102,6 +131,33 @@ func (q *Queries) GetDMChannelMembersIdById(ctx context.Context, channelid int64
 	return i, err
 }
 
+const getDMChannelsByUser = `-- name: GetDMChannelsByUser :many
+SELECT channelID from dm_channels WHERE user1id = ?1 OR user2id = ?1
+`
+
+func (q *Queries) GetDMChannelsByUser(ctx context.Context, userid int64) ([]int64, error) {
+	rows, err := q.db.QueryContext(ctx, getDMChannelsByUser, userid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var channelid int64
+		if err := rows.Scan(&channelid); err != nil {
+			return nil, err
+		}
+		items = append(items, channelid)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getDMMembers = `-- name: GetDMMembers :one
 SELECT user1id, user2id FROM dm_channels WHERE channelID = ?1
 `
@@ -116,6 +172,33 @@ func (q *Queries) GetDMMembers(ctx context.Context, id int64) (GetDMMembersRow, 
 	var i GetDMMembersRow
 	err := row.Scan(&i.User1id, &i.User2id)
 	return i, err
+}
+
+const getGroupChannelsByUser = `-- name: GetGroupChannelsByUser :many
+SELECT channelID as id from channelmembers WHERE userID = ?1
+`
+
+func (q *Queries) GetGroupChannelsByUser(ctx context.Context, userid int64) ([]int64, error) {
+	rows, err := q.db.QueryContext(ctx, getGroupChannelsByUser, userid)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const getMessagesFromChannel = `-- name: GetMessagesFromChannel :many

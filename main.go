@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/AyuorusAguilar/Biscord/internal/chathub"
 	"github.com/AyuorusAguilar/Biscord/internal/db"
 	"github.com/AyuorusAguilar/Biscord/internal/handlers"
 	"github.com/AyuorusAguilar/Biscord/internal/logging"
@@ -56,7 +57,6 @@ func main() {
 		JWTDuration:     time.Duration(JWT_DURATION) * time.Minute,
 		SessionDuration: time.Duration(SESSION_DURATION) * time.Minute,
 		Queries:         db.New(database),
-		ChatListeners: make(map[int64]chan string),
 	}
 
 	// Enable *ON DELETE CASCADE* behavior
@@ -65,37 +65,42 @@ func main() {
 		logging.InnerLog("Error executing PRAGMA querie")
 		os.Exit(1)
 	}
+
+	//ChatHub Initialization
+	s.Chathub = chathub.NewHub()
+	go s.Chathub.Listen()
+
 	// Log init
 	os.Remove("log.txt")
 	logging.Log("Booting...")
 	// Multiplex initialization
 	mux := http.NewServeMux()
 	// FileServer routes
-	mux.HandleFunc("/css/", logging.LogFileServerMiddleware("css", s))
-	mux.HandleFunc("/js/", logging.LogFileServerMiddleware("js", s))
-	mux.HandleFunc("/img/", logging.LogFileServerMiddleware("img", s))
+	mux.HandleFunc("/css/", logging.LogFileServerMiddleware("css", &s))
+	mux.HandleFunc("/js/", logging.LogFileServerMiddleware("js", &s))
+	mux.HandleFunc("/img/", logging.LogFileServerMiddleware("img", &s))
 	// Client routes
-	route(mux, s)
+	route(mux, &s)
 	// Api routes
 	//		Authentication
-	mux.HandleFunc("PUT /api/register", logging.LogApiMiddleware("/api/register", handlers.StateHandlerFuncMiddleware(s, handlers.RegisterUser)))
-	mux.HandleFunc("/api/login", logging.LogApiMiddleware("/api/login", handlers.StateHandlerFuncMiddleware(s, handlers.LoginUser)))
-	mux.HandleFunc("/api/auth", logging.LogApiMiddleware("/api/auth", handlers.StateHandlerFuncMiddleware(s, handlers.AuthRefreshUser)))
-	mux.HandleFunc("/api/logout", logging.LogApiMiddleware("/api/logout", handlers.StateHandlerFuncMiddleware(s, handlers.LogoutUser)))
+	mux.HandleFunc("PUT /api/register", logging.LogApiMiddleware("/api/register", handlers.StateHandlerFuncMiddleware(&s, handlers.RegisterUser)))
+	mux.HandleFunc("/api/login", logging.LogApiMiddleware("/api/login", handlers.StateHandlerFuncMiddleware(&s, handlers.LoginUser)))
+	mux.HandleFunc("/api/auth", logging.LogApiMiddleware("/api/auth", handlers.StateHandlerFuncMiddleware(&s, handlers.AuthRefreshUser)))
+	mux.HandleFunc("/api/logout", logging.LogApiMiddleware("/api/logout", handlers.StateHandlerFuncMiddleware(&s, handlers.LogoutUser)))
 	//		User
-	mux.HandleFunc("GET /api/user/", logging.LogApiMiddleware("GET /api/user/", handlers.StateHandlerFuncMiddleware(s, handlers.GetUserById)))
+	mux.HandleFunc("GET /api/user/", logging.LogApiMiddleware("GET /api/user/", handlers.StateHandlerFuncMiddleware(&s, handlers.GetUserById)))
 	// 		Messages
-	mux.HandleFunc("POST	/api/messages", logging.LogApiMiddleware("POST /api/messages", handlers.StateHandlerFuncMiddleware(s, handlers.PostMessage)))
-	mux.HandleFunc("GET		/api/messages", logging.LogApiMiddleware("GET /api/messages", handlers.StateHandlerFuncMiddleware(s, handlers.GetMessagesFromChannel)))
+	mux.HandleFunc("POST	/api/messages", logging.LogApiMiddleware("POST /api/messages", handlers.StateHandlerFuncMiddleware(&s, handlers.PostMessage)))
+	mux.HandleFunc("GET		/api/messages", logging.LogApiMiddleware("GET /api/messages", handlers.StateHandlerFuncMiddleware(&s, handlers.GetMessagesFromChannel)))
 	// Websocket :O
-	mux.HandleFunc("/api/messages/ws", logging.LogApiMiddleware("/api/messages/ws", handlers.StateHandlerFuncMiddleware(s, handlers.ChannelWebSocket)))
+	mux.HandleFunc("/api/messages/ws", logging.LogApiMiddleware("/api/messages/ws", handlers.StateHandlerFuncMiddleware(&s, handlers.ChannelWebSocket)))
 	// 		Friends
-	mux.HandleFunc("GET		/api/friends/", logging.LogApiMiddleware("GET /api/friends/", handlers.StateHandlerFuncMiddleware(s, handlers.GetFriends)))
-	mux.HandleFunc("POST	/api/friends/", logging.LogApiMiddleware("POST /api/friends/", handlers.StateHandlerFuncMiddleware(s, handlers.AddFriend)))
-	mux.HandleFunc("DELETE	/api/friends/", logging.LogApiMiddleware("DELETE /api/friends/", handlers.StateHandlerFuncMiddleware(s, handlers.DeleteFriend)))
+	mux.HandleFunc("GET		/api/friends/", logging.LogApiMiddleware("GET /api/friends/", handlers.StateHandlerFuncMiddleware(&s, handlers.GetFriends)))
+	mux.HandleFunc("POST	/api/friends/", logging.LogApiMiddleware("POST /api/friends/", handlers.StateHandlerFuncMiddleware(&s, handlers.AddFriend)))
+	mux.HandleFunc("DELETE	/api/friends/", logging.LogApiMiddleware("DELETE /api/friends/", handlers.StateHandlerFuncMiddleware(&s, handlers.DeleteFriend)))
 
 	//		Admin
-	mux.HandleFunc("/api/reset", logging.LogApiMiddleware("/api/reset", handlers.StateHandlerFuncMiddleware(s, handlers.ResetAdmin)))
+	mux.HandleFunc("/api/reset", logging.LogApiMiddleware("/api/reset", handlers.StateHandlerFuncMiddleware(&s, handlers.ResetAdmin)))
 	// Server configuraiton
 	server := &http.Server{
 		Addr:           ":8080",

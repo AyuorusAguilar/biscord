@@ -3,6 +3,7 @@ package state
 import (
 	"time"
 
+	"github.com/AyuorusAguilar/Biscord/internal/chathub"
 	"github.com/AyuorusAguilar/Biscord/internal/db"
 )
 
@@ -12,5 +13,5 @@ type State struct {
 	K string
 	JWTDuration time.Duration
 	SessionDuration time.Duration
-	ChatListeners map[int64]chan string
+	Chathub chathub.ChatHub
 }

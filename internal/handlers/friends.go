@@ -23,7 +23,7 @@ import (
 //	}
 //
 // It just responds a 200 OK code on success.
-func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
+func AddFriend(w http.ResponseWriter, r *http.Request, s *state.State) {
 	// Authentication
 	userID, err := getId(w, r, s)
 	if err != nil {
@@ -79,7 +79,7 @@ func AddFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 //	}
 //
 // It just responds a 200 OK code on success.
-func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
+func DeleteFriend(w http.ResponseWriter, r *http.Request, s *state.State) {
 	// Authentication
 	userID, err := getId(w, r, s)
 	if err != nil {
@@ -146,7 +146,7 @@ func DeleteFriend(w http.ResponseWriter, r *http.Request, s state.State) {
 //	},...]
 //
 // It responds a 200 OK  code on success.
-func GetFriends(w http.ResponseWriter, r *http.Request, s state.State) {
+func GetFriends(w http.ResponseWriter, r *http.Request, s *state.State) {
 	// Authentication
 	userID, err := getId(w, r, s)
 	if err != nil {

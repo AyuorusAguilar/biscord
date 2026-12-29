@@ -26,7 +26,7 @@ func InnerLog(s string) {
 	Log(fmt.Sprintf("- %s", s))
 }
 
-func LogFileServerMiddleware(dir string, s state.State) http.HandlerFunc{
+func LogFileServerMiddleware(dir string, s *state.State) http.HandlerFunc{
 	actuaFunc := http.StripPrefix(fmt.Sprintf("/%s/", dir), http.FileServer(http.Dir(s.ClientDir+dir+"/")))
 	return func(w http.ResponseWriter, r *http.Request) {
 		Log(fmt.Sprintf("Served a file from /%s/", dir))
