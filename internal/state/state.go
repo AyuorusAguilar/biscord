@@ -13,5 +13,5 @@ type State struct {
 	K string
 	JWTDuration time.Duration
 	SessionDuration time.Duration
-	Chathub chathub.ChatHub
+	Chathub *chathub.ChatHub
 }

@@ -277,49 +277,30 @@ func ChannelWebSocket(w http.ResponseWriter, r *http.Request, s *state.State) {
 		return /* getId already handled the error */
 	}
 
-	// Reading request
-	type expectedRequestBody struct {
-		Channel   int64  `json:"channel"`
-	}
-	var req expectedRequestBody
-	if UnmarshallJson(r.Body, &req) != nil {
-		logging.InnerLog("Error! Couldn't parse request body")
-		WriteError(w, 400, "Invalid Request Body")
-		return
-	}
-
-	// Validations!
-	// I'm going to assume that if this query fails, it means the channel doesn't exist, because that was totally intentional in the postMessage endpoint, of course
-	chanType, err := s.Queries.GetChannelType(r.Context(), req.Channel)
-	if err != nil {
-		logging.InnerLog(fmt.Sprintf("Error trying to get the type of channel: %v", err))
-		WriteError(w, 500, "Error assessing the channel, you sure it exists, buddy?")
-		return
-	}
-
-	// Is the user actually a member of this channel?
-	if chanType == "DM" {
-		members, err := s.Queries.GetDMChannelMembersIdById(r.Context(), req.Channel)
-		if err != nil {
-			logging.InnerLog(fmt.Sprintf("Error trying to get dmChannel Members: %v", err))
-			WriteError(w, 400, "Invalid Request Body")
-			return
-		}
-		if members.User1id != userID && members.User2id != userID {
-			logging.InnerLog(fmt.Sprintf("Error, request user doesn't match any channel member: %v", err))
-			WriteError(w, http.StatusUnauthorized, "Unauthorized Request: You are not a member of this channel")
-			return
-		}
-	}
-
 	// To do: This endpoint should check the user's session
 	// expiration time and close itself by then. Probably using
 	// a ctx.Context
 
 	user, err := s.Queries.GetUserById(r.Context(), userID) /* I don't like making queries so often, but if I make this one here, then I don't need to modify the SendMessage one to always fetch the name like GetMessagesFromChannelDoes */
+	if err != nil {
+		logging.InnerLog(fmt.Sprintf("Error getting user info: %v", err))
+		WriteError(w, http.StatusUnauthorized, "Error getting user info")
+		return
+	}
+
 	channelsTheyHaveAccessTo, err := s.Queries.GetChannelsUserHasAccessToById(r.Context(), userID)
+	if err != nil {
+		logging.InnerLog(fmt.Sprintf("Error getting user channels: %v", err))
+		WriteError(w, http.StatusUnauthorized, "Error: You don't have acces to any channels. Join some channels first")
+		return
+	}
 
 	websoke, err  := upgraderidk.Upgrade(w, r, nil)
+	if err != nil {
+		logging.InnerLog(fmt.Sprintf("Error making the websocket: %v", err))
+		WriteError(w, http.StatusUnauthorized, "Error creating the websocket")
+		return
+	}
 
 	cli := chathub.NewClient(userID, user.Username, websoke, s.Chathub.Hubchan, s.Queries.SendMessage)
 

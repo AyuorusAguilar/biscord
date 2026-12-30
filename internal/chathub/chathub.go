@@ -17,8 +17,8 @@ type Message struct {
 	CreatedAt time.Time `json:"created_at"`
 }
 type Payload struct {
-	Msg     Message
-	Channel int64
+	Msg     Message `json:"message"`
+	Channel int64   `json:"channel"`
 	sender  int64
 }
 
@@ -30,7 +30,7 @@ type Client struct {
 
 	// Channels
 	hubchan   chan Payload // Write
-	Inboxchan chan Message // Read
+	Inboxchan chan Payload // Read
 
 	// Context and WaitGroup!
 	ctx           context.Context
@@ -41,22 +41,22 @@ type Client struct {
 	// Write on db function
 	registerMsg func(ctx context.Context, arg db.SendMessageParams) (db.Message, error)
 }
-func NewClient(userid int64, username string, websoke *websocket.Conn, hubchan chan Payload,
-	writeFunc func(ctx context.Context, arg db.SendMessageParams) (db.Message, error)) *Client {
+
+func NewClient(userid int64, username string, websoke *websocket.Conn, hubchan chan Payload, writeFunc func(ctx context.Context, arg db.SendMessageParams) (db.Message, error)) *Client {
 	ctx, canclfunc := context.WithCancel(context.Background())
 	return &Client{
-		userid: userid,
+		userid:   userid,
 		username: username,
-		websoke: websoke,
+		websoke:  websoke,
 
-		hubchan: hubchan,
-		Inboxchan: make(chan Message),
+		hubchan:   hubchan,
+		Inboxchan: make(chan Payload),
 
-		ctx: ctx,
+		ctx:           ctx,
 		ctxCancelFunc: canclfunc,
-		waitGroup: sync.WaitGroup{},
-		OnceDo: sync.Once{},
-		registerMsg: writeFunc,
+		waitGroup:     sync.WaitGroup{},
+		OnceDo:        sync.Once{},
+		registerMsg:   writeFunc,
 	}
 }
 
@@ -99,10 +99,9 @@ func (self *Client) stop() {
 func (self *Client) serve() {
 	// It was botherning me that I was calling
 	// Done() every iteration of the for cycle,
-	// so I saved it once here. According to
-	// chatgpt, the difference in performance
-	// is practically irrelevant, but fuck it,
-	// I'm doing it anyways.
+	// so I saved it once here. The difference
+	// in performance is probably irrelevant,
+	// but fuck it, I'm doing it anyways.
 	doneandusted := self.ctx.Done()
 
 	for {
@@ -166,7 +165,7 @@ func (self *Client) listen() {
 }
 
 type Listener struct {
-	inbox    chan Message
+	inbox    chan Payload
 	channels []int64
 }
 
@@ -180,10 +179,10 @@ type ChatHub struct {
 	channelListeners map[int64]map[int64]struct{}
 
 	// There's really no reason right now to have
-	// a read/write lock right now, a normal 
+	// a read/write lock right now, a normal
 	// lock would suffice. But doing it like this
 	// since the start will allow me to do
-	// concurrent readings for incoming messages 
+	// concurrent readings for incoming messages
 	// in the future
 	mu sync.RWMutex
 
@@ -202,7 +201,6 @@ type ChatHub struct {
 }
 
 // Methods to handle comms
-
 
 func (self *ChatHub) Listen() {
 	for {
@@ -228,25 +226,25 @@ func (self *ChatHub) Listen() {
 				// from the OnlineUsers map.<>
 				continue
 			}
-			Listener.inbox <- pload.Msg
+			Listener.inbox <- pload
 		}
 		self.mu.RUnlock()
 	}
 }
 
-//Constructor
-func NewHub() ChatHub{
-	return ChatHub{
-		onlineUsers: map[int64]*Listener{},
-		channelListeners: map[int64]map[int64]struct{}{},
-		mu: sync.RWMutex{},
-		Hubchan: make(chan Payload),
+// Constructor
+func NewHub() *ChatHub {
+	return &ChatHub{
+		onlineUsers:      make(map[int64]*Listener),
+		channelListeners: make(map[int64]map[int64]struct{}),
+		mu:               sync.RWMutex{},
+		Hubchan:          make(chan Payload),
 	}
 }
 
 // Methods to manage Users and Channel access
 
-func (self *ChatHub) RegisterClient(chanchanchanchan chan Message, userid int64, channelsToListen []int64) {
+func (self *ChatHub) RegisterClient(chanchanchanchan chan Payload, userid int64, channelsToListen []int64) {
 	self.mu.Lock()
 	self.onlineUsers[userid] = &Listener{
 		inbox:    chanchanchanchan,
@@ -254,6 +252,9 @@ func (self *ChatHub) RegisterClient(chanchanchanchan chan Message, userid int64,
 	}
 
 	for _, chanid := range channelsToListen {
+		if _, ok := self.channelListeners[chanid]; !ok {
+			self.channelListeners[chanid] = make(map[int64]struct{})
+		}
 		self.channelListeners[chanid][userid] = struct{}{}
 	}
 	self.mu.Unlock()
@@ -261,7 +262,7 @@ func (self *ChatHub) RegisterClient(chanchanchanchan chan Message, userid int64,
 
 func (self *ChatHub) LogOutClient(userid int64) {
 	self.mu.Lock()
-	
+
 	for _, chanid := range self.onlineUsers[userid].channels {
 		delete(self.channelListeners[chanid], userid)
 	}
@@ -271,7 +272,7 @@ func (self *ChatHub) LogOutClient(userid int64) {
 	self.mu.Unlock()
 }
 
-func (self *ChatHub) AddAccess(userid int64, chanid int64)  {
+func (self *ChatHub) AddAccess(userid int64, chanid int64) {
 	self.mu.RLock()
 	_, ok := self.onlineUsers[userid]
 	if !ok {
@@ -284,7 +285,7 @@ func (self *ChatHub) AddAccess(userid int64, chanid int64)  {
 	self.onlineUsers[userid].channels = append(self.onlineUsers[userid].channels, chanid)
 }
 
-func (self *ChatHub) RemoveAccess(userid int64, chanid int64)  {
+func (self *ChatHub) RemoveAccess(userid int64, chanid int64) {
 	self.mu.RLock()
 	_, ok := self.onlineUsers[userid]
 	if !ok {
